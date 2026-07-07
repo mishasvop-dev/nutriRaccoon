@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUTRI RACCOON | Nutrición con ciencia y empatía</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          forest:  { DEFAULT: '#17261D', 2: '#20342A', 3: '#2B4436' },
+          cream:   '#FAF3E6',
+          paper:   '#F3EADA',
+          gold:    { DEFAULT: '#C4922E', light: '#E3B860' },
+          clay:    { DEFAULT: '#9C4E37', light: '#B5695A' },
+          sage:    '#7E9573',
+          ink:     '#231F17'
+        },
+        fontFamily: {
+          display: ['"Fraunces"', 'serif'],
+          body: ['"Inter"', 'sans-serif'],
+          mono: ['"IBM Plex Mono"', 'monospace']
+        }
+      }
+    }
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+  :root{ --ease: cubic-bezier(.22,1,.36,1); }
+  *{ scroll-behavior: smooth; }
+  body{ background:#FAF3E6; color:#231F17; }
+
+  /* ---------- scroll reveal ---------- */
+  .reveal{ opacity:0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .reveal.in{ opacity:1; transform: translateY(0); }
+  .reveal-d1{ transition-delay:.08s }
+  .reveal-d2{ transition-delay:.16s }
+  .reveal-d3{ transition-delay:.24s }
+
+  /* ---------- top progress bar ---------- */
+  #progress{ position:fixed; top:0; left:0; height:3px; background:linear-gradient(90deg,#C4922E,#9C4E37); width:0%; z-index:70; transition:width .1s linear; }
+
+  /* ---------- nav underline ---------- */
+  .nav-link{ position:relative; }
+  .nav-link::after{ content:''; position:absolute; left:0; bottom:-4px; height:1.5px; width:0; background:#C4922E; transition:width .3s var(--ease); }
+  .nav-link:hover::after{ width:100%; }
+
+  /* ---------- hero organic drift ---------- */
+  @keyframes drift{ 0%,100%{ transform:translate(0,0) rotate(0deg);} 50%{ transform:translate(10px,-14px) rotate(4deg);} }
+  .drift{ animation: drift 9s ease-in-out infinite; }
+  .drift-slow{ animation: drift 14s ease-in-out infinite; animation-delay: -3s; }
+
+  /* ---------- rolodex phrase flip ---------- */
+  .flip-word{ display:inline-block; transition: transform .5s var(--ease), opacity .5s var(--ease); }
+  .flip-out{ transform: translateY(-14px); opacity:0; }
+
+  /* ---------- polaroid photo card ---------- */
+  .polaroid{ transform: rotate(-3deg); transition: transform .5s var(--ease); }
+  .polaroid:hover{ transform: rotate(0deg) scale(1.02); }
+  .washi{ position:absolute; width:86px; height:26px; background:#E3B860; opacity:.85; top:-14px; left:50%; transform:translateX(-50%) rotate(-3deg); box-shadow:0 2px 6px rgba(0,0,0,.15); }
+
+  /* ---------- journal / torn card ---------- */
+  .journal-card{ position:relative; }
+  .journal-card::before{ content:''; position:absolute; top:0; left:22px; width:26px; height:26px; background:#FAF3E6;
+    clip-path: polygon(0 0, 100% 0, 100% 100%); }
+  .card-tilt{ transition: transform .35s var(--ease), box-shadow .35s var(--ease); transform-style: preserve-3d; }
+
+  /* ---------- number stamp ---------- */
+  .stamp{ font-family:'IBM Plex Mono', monospace; letter-spacing:.08em; }
+
+  /* ---------- accordion chevron ---------- */
+  details > summary{ list-style:none; cursor:pointer; }
+  details > summary::-webkit-details-marker{ display:none; }
+  details .chev{ transition: transform .3s var(--ease); }
+  details[open] .chev{ transform: rotate(45deg); }
+  details[open] .faq-a{ animation: fadeIn .4s var(--ease); }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(-6px);} to{ opacity:1; transform:translateY(0);} }
+
+  /* ---------- counter section bg texture ---------- */
+  .grain{ background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); background-size: 14px 14px; }
+
+  /* ---------- floating label form ---------- */
+  .field{ position:relative; }
+  .field input, .field select{ background:transparent; }
+  .field label{ position:absolute; left:16px; top:14px; font-size:.8rem; color:#8a8071; pointer-events:none; transition: all .2s var(--ease); background:#FAF3E6; padding:0 4px; }
+  .field input:focus + label,
+  .field input:not(:placeholder-shown) + label,
+  .field select:focus ~ label,
+  .field.has-value select ~ label{ top:-9px; font-size:.68rem; color:#9C4E37; }
+
+  /* back to top */
+  #toTop{ opacity:0; pointer-events:none; transition: opacity .3s var(--ease), transform .3s var(--ease); transform: translateY(10px); }
+  #toTop.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+
+  /* mobile menu */
+  #mobileMenu{ max-height:0; overflow:hidden; transition: max-height .4s var(--ease); }
+  #mobileMenu.open{ max-height:400px; }
+
+  ::selection{ background:#E3B860; color:#17261D; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  .btn-primary{ background:#C4922E; color:#17261D; }
+  .btn-primary:hover{ background:#E3B860; box-shadow:0 10px 30px -8px rgba(196,146,46,.55); }
+
+  .text-balance{ text-wrap: balance; }
+
+  /* ---------- custom scrollbar ---------- */
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background:#FAF3E6; }
+  ::-webkit-scrollbar-thumb{ background:#C4922E; border-radius:20px; border:2px solid #FAF3E6; }
+
+  /* ---------- pulsing availability dot ---------- */
+  @keyframes pulse-dot{ 0%{ box-shadow:0 0 0 0 rgba(227,184,96,.6);} 70%{ box-shadow:0 0 0 8px rgba(227,184,96,0);} 100%{ box-shadow:0 0 0 0 rgba(227,184,96,0);} }
+  .pulse{ animation: pulse-dot 2s infinite; }
+
+  /* ---------- marquee ticker ---------- */
+  .marquee-track{ display:flex; width:max-content; animation: marquee 22s linear infinite; }
+  @keyframes marquee{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+
+  /* ---------- gradient headline accent ---------- */
+  .grad-text{ background:linear-gradient(100deg,#E3B860,#C4922E 45%,#B5695A); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  /* ---------- quote mark ---------- */
+  .quote-mark{ font-family:'Fraunces', serif; line-height:1; }
+
+  /* ---------- glow ring on hover for icon badges ---------- */
+  .icon-badge{ transition: box-shadow .35s var(--ease), transform .35s var(--ease); }
+  .journal-card:hover .icon-badge{ box-shadow:0 0 0 6px rgba(196,146,46,.12); transform: translateY(-2px); }
+
+  /* ---------- quiz ---------- */
+  .quiz-btn{ display:flex; align-items:center; gap:10px; justify-content:center; padding:16px; border:1.5px solid rgba(0,0,0,.08); border-radius:14px; font-weight:500; font-size:.9rem; color:#231F17; transition: all .25s var(--ease); background:#FAF3E6; }
+  .quiz-btn:hover{ border-color:#C4922E; background:#F3EADA; transform: translateY(-2px); box-shadow:0 8px 20px -8px rgba(196,146,46,.35); }
+  .quiz-step{ transition: opacity .3s var(--ease); }
+
+  @keyframes cardPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(196,146,46,.5);} 50%{ box-shadow:0 0 0 10px rgba(196,146,46,0);} }
+  .card-highlight{ animation: cardPulse 1.4s ease-out 2; border-color:#C4922E !important; }
+
+  /* ---------- hero cursor glow ---------- */
+  #heroGlow{ position:absolute; width:420px; height:420px; border-radius:50%; pointer-events:none;
+    background: radial-gradient(circle, rgba(227,184,96,.16) 0%, transparent 70%);
+    transform: translate(-50%,-50%); transition: opacity .3s ease; opacity:0; }
+
+  /* ---------- blog read more ---------- */
+  .blog-more{ max-height:0; overflow:hidden; transition: max-height .4s var(--ease); }
+  .blog-more.open{ max-height:120px; }
+  .blog-toggle i{ transition: transform .3s var(--ease); }
+  .blog-toggle.open i{ transform: rotate(180deg); }
+</style>
+</head>
+
+<body class="font-body antialiased">
+
+<div id="progress"></div>
+
+<!-- NAV -->
+<nav class="sticky top-0 z-50 bg-cream/90 backdrop-blur-md border-b border-black/5">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-full bg-forest flex items-center justify-center text-gold-light">
+        <i data-lucide="leaf" class="w-4 h-4"></i>
+      </div>
+      <span class="font-display font-semibold text-lg tracking-tight text-ink">NUTRI RACCOON</span>
+    </div>
+
+    <div class="hidden md:flex items-center gap-9 text-sm font-medium text-ink/70">
+      <a href="#inicio" class="nav-link hover:text-ink">Inicio</a>
+      <a href="#sobre-mi" class="nav-link hover:text-ink">Sobre mí</a>
+      <a href="#servicios" class="nav-link hover:text-ink">Servicios</a>
+      <a href="#proceso" class="nav-link hover:text-ink">Cómo funciona</a>
+      <a href="#blog" class="nav-link hover:text-ink">Recetas &amp; Blog</a>
+      <a href="#contacto" class="btn-primary px-5 py-2.5 rounded-full font-semibold transition shadow-sm">Agendar cita</a>
+    </div>
+
+    <button id="menuBtn" class="md:hidden w-9 h-9 flex items-center justify-center text-ink">
+      <i data-lucide="menu" class="w-6 h-6"></i>
+    </button>
+  </div>
+
+  <div id="mobileMenu" class="md:hidden px-5 border-t border-black/5">
+    <div class="flex flex-col py-3 gap-3 text-sm font-medium text-ink/80">
+      <a href="#inicio" class="menu-link py-1">Inicio</a>
+      <a href="#sobre-mi" class="menu-link py-1">Sobre mí</a>
+      <a href="#servicios" class="menu-link py-1">Servicios</a>
+      <a href="#proceso" class="menu-link py-1">Cómo funciona</a>
+      <a href="#blog" class="menu-link py-1">Recetas &amp; Blog</a>
+      <a href="#contacto" class="menu-link py-2 font-semibold text-clay">Agendar cita →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="inicio" class="relative bg-forest overflow-hidden">
+  <div id="heroGlow"></div>
+  <!-- drifting botanical linework -->
+  <svg class="absolute -top-10 -left-10 w-64 opacity-20 drift" viewBox="0 0 200 200" fill="none" stroke="#E3B860" stroke-width="1.2"><path d="M20 180 Q40 100 20 20 Q100 40 100 100 Q100 160 20 180Z"/><path d="M20 180 Q60 120 100 100"/></svg>
+  <svg class="absolute bottom-0 right-0 w-72 opacity-10 drift-slow" viewBox="0 0 200 200" fill="none" stroke="#E3B860" stroke-width="1.2"><circle cx="100" cy="100" r="70"/><path d="M100 30 L100 170 M30 100 L170 100"/></svg>
+
+  <div class="relative max-w-6xl mx-auto px-5 sm:px-8 pt-14 pb-24 md:py-32 grid md:grid-cols-2 items-center gap-14">
+    <div class="space-y-7 text-center md:text-left">
+      <span class="inline-flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase text-gold-light border border-gold/40 rounded-full px-3 py-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-gold-light pulse"></span>
+        Disponible para nuevas citas
+      </span>
+
+      <h1 class="font-display text-4xl md:text-5xl lg:text-[3.4rem] leading-[1.08] text-cream text-balance">
+        Transforma tu alimentación,<br class="hidden md:block">
+        <em class="grad-text font-normal">disfruta el proceso.</em>
+      </h1>
+
+      <p class="text-base md:text-lg text-cream/70 max-w-xl mx-auto md:mx-0">
+        Asesoría nutricional personalizada para alcanzar tu mejor versión —
+        <span class="relative inline-block h-6 align-bottom overflow-hidden">
+          <span id="flipWord" class="flip-word text-gold-light font-medium">sin dietas restrictivas</span>
+        </span>.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start pt-2">
+        <a href="#contacto" class="btn-primary px-8 py-3.5 rounded-xl font-semibold transition shadow-lg text-center">Agendar cita inicial</a>
+        <a href="#servicios" class="border border-cream/25 text-cream px-8 py-3.5 rounded-xl font-medium hover:bg-cream/10 transition text-center">Conocer servicios</a>
+      </div>
+    </div>
+
+    <div class="flex justify-center md:justify-end">
+      <div class="polaroid relative bg-cream p-3 pb-6 rounded-sm shadow-2xl w-full max-w-xs">
+        <div class="washi"></div>
+        <div class="aspect-square w-full bg-gradient-to-tr from-paper to-cream border border-black/5 flex items-center justify-center text-ink/30">
+          <div class="text-center p-6">
+            <i data-lucide="camera" class="w-10 h-10 mx-auto mb-2 text-clay/50"></i>
+            <p class="text-xs font-medium text-ink/40">[ Foto profesional sonriendo ]</p>
+          </div>
+        </div>
+        <p class="font-display italic text-center text-ink/60 text-sm mt-3">[Andrea] · Nutrióloga</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- torn edge divider -->
+  <svg class="block w-full text-cream" viewBox="0 0 1440 40" preserveAspectRatio="none" style="height:32px;">
+    <path fill="currentColor" d="M0 40 L0 18 L60 26 L120 12 L180 24 L240 8 L300 22 L360 14 L420 28 L480 10 L540 20 L600 6 L660 24 L720 16 L780 26 L840 12 L900 22 L960 8 L1020 20 L1080 14 L1140 28 L1200 10 L1260 22 L1320 16 L1380 24 L1440 12 L1440 40 Z"/>
+  </svg>
+</section>
+
+<!-- TICKER -->
+<div class="bg-paper border-y border-black/5 py-3 overflow-hidden">
+  <div class="marquee-track text-ink/40 font-mono text-xs tracking-widest uppercase">
+    <span class="flex items-center gap-3 pr-3">
+      <span>Ciencia</span><span class="text-clay">·</span>
+      <span>Empatía</span><span class="text-clay">·</span>
+      <span>Resultados sostenibles</span><span class="text-clay">·</span>
+      <span>Sin dietas restrictivas</span><span class="text-clay">·</span>
+      <span>Planes a tu medida</span><span class="text-clay">·</span>
+    </span>
+    <span class="flex items-center gap-3 pr-3" aria-hidden="true">
+      <span>Ciencia</span><span class="text-clay">·</span>
+      <span>Empatía</span><span class="text-clay">·</span>
+      <span>Resultados sostenibles</span><span class="text-clay">·</span>
+      <span>Sin dietas restrictivas</span><span class="text-clay">·</span>
+      <span>Planes a tu medida</span><span class="text-clay">·</span>
+    </span>
+  </div>
+</div>
+
+<!-- SOBRE MI -->
+<section id="sobre-mi" class="bg-cream py-20 md:py-28">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 grid md:grid-cols-2 items-center gap-14">
+    <div class="space-y-6 reveal">
+      <span class="font-mono text-[11px] tracking-widest uppercase text-clay">Sobre mí</span>
+      <h2 class="font-display text-3xl md:text-4xl text-ink text-balance">Hola, soy <em class="text-clay font-normal">[Su Nombre]</em></h2>
+      <p class="text-ink/70 leading-relaxed">
+        Creo firmemente que la nutrición no se trata de comer menos, sino de comer mejor y aprender a escuchar a tu cuerpo. Mi objetivo es guiarte hacia un estilo de vida saludable que puedas mantener para siempre, adaptando cada plan a tus gustos, horarios y metas.
+      </p>
+      <p class="text-ink/70 leading-relaxed">
+        Juntos diseñamos un camino sostenible, basado en ciencia y empatía, libre de culpas y frustraciones.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <div class="flex gap-3 items-start p-4 bg-paper rounded-xl border border-black/5 card-tilt hover:-translate-y-1 hover:shadow-md">
+          <div class="icon-badge w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0"><i data-lucide="graduation-cap" class="text-clay w-4 h-4"></i></div>
+          <div>
+            <h4 class="font-semibold text-sm text-ink">Lic. en Nutrición</h4>
+            <p class="text-xs text-ink/50">[Tu Universidad o Instituto]</p>
+          </div>
+        </div>
+        <div class="flex gap-3 items-start p-4 bg-paper rounded-xl border border-black/5 card-tilt hover:-translate-y-1 hover:shadow-md">
+          <div class="icon-badge w-9 h-9 rounded-full bg-white flex items-center justify-center shrink-0"><i data-lucide="badge-check" class="text-clay w-4 h-4"></i></div>
+          <div>
+            <h4 class="font-semibold text-sm text-ink">Cédula Profesional</h4>
+            <p class="text-xs text-ink/50">N° [00000000]</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- stats -->
+    <div class="grid grid-cols-3 gap-4 reveal reveal-d2">
+      <div class="text-center p-6 bg-forest rounded-2xl text-cream">
+        <p class="font-display text-3xl text-gold-light counter" data-target="500">0</p>
+        <p class="text-xs text-cream/60 mt-1">pacientes atendidos</p>
+      </div>
+      <div class="text-center p-6 bg-forest rounded-2xl text-cream">
+        <p class="font-display text-3xl text-gold-light"><span class="counter" data-target="8">0</span></p>
+        <p class="text-xs text-cream/60 mt-1">años de experiencia</p>
+      </div>
+      <div class="text-center p-6 bg-forest rounded-2xl text-cream">
+        <p class="font-display text-3xl text-gold-light"><span class="counter" data-target="98">0</span>%</p>
+        <p class="text-xs text-cream/60 mt-1">satisfacción</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios" class="max-w-6xl mx-auto px-5 sm:px-8 py-20 md:py-28">
+  <div class="text-center max-w-2xl mx-auto mb-16 space-y-2 reveal">
+    <span class="font-mono text-[11px] tracking-widest uppercase text-clay">Servicios</span>
+    <h2 class="font-display text-3xl md:text-4xl text-ink">¿Cómo puedo ayudarte?</h2>
+    <p class="text-ink/60">Planes diseñados específicamente para tu estilo de vida y objetivos de salud.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div id="servicio-presencial" class="journal-card bg-white border border-black/5 p-8 pt-9 rounded-2xl shadow-sm card-tilt hover:-translate-y-2 hover:shadow-xl reveal">
+      <span class="stamp text-[11px] text-clay/70">FICHA · 01</span>
+      <div class="icon-badge w-12 h-12 mt-4 rounded-full bg-paper text-clay flex items-center justify-center"><i data-lucide="map-pin"></i></div>
+      <h3 class="text-xl font-display mt-4 text-ink">Consulta Presencial</h3>
+      <p class="text-ink/60 text-sm leading-relaxed mt-2">Evaluación corporal completa, plan de alimentación 100% estructurado a tu medida, material educativo de apoyo y seguimiento cercano.</p>
+      <div class="pt-5 mt-5 border-t border-black/5">
+        <span class="text-[11px] font-semibold uppercase text-ink/35 tracking-wider">Ideal para</span>
+        <p class="text-sm font-medium text-ink/75">Quienes buscan mediciones precisas y trato cara a cara.</p>
+      </div>
+    </div>
+
+    <div id="servicio-online" class="journal-card bg-white border border-black/5 p-8 pt-9 rounded-2xl shadow-sm card-tilt hover:-translate-y-2 hover:shadow-xl reveal reveal-d1">
+      <span class="stamp text-[11px] text-clay/70">FICHA · 02</span>
+      <div class="icon-badge w-12 h-12 mt-4 rounded-full bg-paper text-clay flex items-center justify-center"><i data-lucide="video"></i></div>
+      <h3 class="text-xl font-display mt-4 text-ink">Asesoría Online</h3>
+      <p class="text-ink/60 text-sm leading-relaxed mt-2">Videollamada personalizada desde la comodidad de tu casa, entrega de plan en formato digital interactivo y resolución de dudas por WhatsApp.</p>
+      <div class="pt-5 mt-5 border-t border-black/5">
+        <span class="text-[11px] font-semibold uppercase text-ink/35 tracking-wider">Ideal para</span>
+        <p class="text-sm font-medium text-ink/75">Personas con horarios complejos o que viajan constantemente.</p>
+      </div>
+    </div>
+
+    <div id="servicio-clinico" class="journal-card bg-white border border-black/5 p-8 pt-9 rounded-2xl shadow-sm card-tilt hover:-translate-y-2 hover:shadow-xl reveal reveal-d2">
+      <span class="stamp text-[11px] text-clay/70">FICHA · 03</span>
+      <div class="icon-badge w-12 h-12 mt-4 rounded-full bg-paper text-clay flex items-center justify-center"><i data-lucide="heart-pulse"></i></div>
+      <h3 class="text-xl font-display mt-4 text-ink">Planes Clínicos</h3>
+      <p class="text-ink/60 text-sm leading-relaxed mt-2">Tratamiento dietoterapéutico enfocado en el control de patologías como diabetes, hipertensión, SOP o salud gastrointestinal.</p>
+      <div class="pt-5 mt-5 border-t border-black/5">
+        <span class="text-[11px] font-semibold uppercase text-ink/35 tracking-wider">Ideal para</span>
+        <p class="text-sm font-medium text-ink/75">Pacientes que requieren control médico estricto mediante la alimentación.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ INTERACTIVO -->
+<section class="max-w-3xl mx-auto px-5 sm:px-8 pb-20 md:pb-28">
+  <div class="bg-white border border-black/5 rounded-3xl p-8 md:p-10 shadow-sm reveal">
+    <div class="text-center mb-8">
+      <span class="font-mono text-[11px] tracking-widest uppercase text-clay">Encuentra tu plan</span>
+      <h3 class="font-display text-2xl md:text-3xl text-ink mt-1">¿Cuál servicio es para ti?</h3>
+      <p class="text-ink/55 text-sm mt-2">Responde 2 preguntas rápidas y te recomiendo un punto de partida.</p>
+    </div>
+
+    <!-- paso 1 -->
+    <div id="quizStep1" class="quiz-step">
+      <p class="text-center font-medium text-ink mb-4">1. ¿Cómo prefieres tus consultas?</p>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <button class="quiz-btn" data-q1="presencial">
+          <i data-lucide="map-pin" class="w-5 h-5 text-clay"></i> Cara a cara, en consultorio
+        </button>
+        <button class="quiz-btn" data-q1="online">
+          <i data-lucide="video" class="w-5 h-5 text-clay"></i> Desde casa, por videollamada
+        </button>
+      </div>
+    </div>
+
+    <!-- paso 2 -->
+    <div id="quizStep2" class="quiz-step hidden">
+      <p class="text-center font-medium text-ink mb-4">2. ¿Cuál es tu prioridad principal?</p>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <button class="quiz-btn" data-q2="peso">
+          <i data-lucide="scale" class="w-5 h-5 text-clay"></i> Mejorar composición corporal
+        </button>
+        <button class="quiz-btn" data-q2="clinico">
+          <i data-lucide="heart-pulse" class="w-5 h-5 text-clay"></i> Controlar una condición de salud
+        </button>
+      </div>
+      <button id="quizBack" class="mt-5 text-xs text-ink/40 hover:text-clay mx-auto block">← volver</button>
+    </div>
+
+    <!-- resultado -->
+    <div id="quizResult" class="quiz-step hidden text-center">
+      <div class="w-14 h-14 rounded-full bg-paper flex items-center justify-center mx-auto mb-4">
+        <i id="quizResultIcon" data-lucide="sparkles" class="w-6 h-6 text-clay"></i>
+      </div>
+      <p class="text-xs font-mono uppercase tracking-widest text-clay mb-1">Te recomiendo</p>
+      <h4 id="quizResultTitle" class="font-display text-2xl text-ink mb-2">—</h4>
+      <p id="quizResultText" class="text-ink/60 text-sm max-w-md mx-auto mb-6">—</p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="#servicios" id="quizResultLink" class="btn-primary px-6 py-3 rounded-xl font-semibold text-sm">Ver este servicio</a>
+        <button id="quizRestart" class="border border-black/10 text-ink/60 px-6 py-3 rounded-xl font-medium text-sm hover:bg-paper transition">Volver a intentar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESO -->
+<section id="proceso" class="bg-forest grain py-20 md:py-28">
+  <div class="max-w-5xl mx-auto px-5 sm:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-16 space-y-2 reveal">
+      <span class="font-mono text-[11px] tracking-widest uppercase text-gold-light">Cómo funciona</span>
+      <h2 class="font-display text-3xl md:text-4xl text-cream">Tu proceso, paso a paso</h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8 relative">
+      <div class="hidden md:block absolute top-6 left-[16.6%] right-[16.6%] h-px bg-gold/25"></div>
+
+      <div class="reveal text-center">
+        <div class="w-12 h-12 rounded-full bg-gold text-forest font-display font-semibold flex items-center justify-center mx-auto mb-5 relative z-10">1</div>
+        <h3 class="text-cream font-semibold mb-2">Valoración inicial</h3>
+        <p class="text-cream/60 text-sm">Platicamos tu historia, hábitos y objetivos para entender tu punto de partida.</p>
+      </div>
+      <div class="reveal reveal-d1 text-center">
+        <div class="w-12 h-12 rounded-full bg-gold text-forest font-display font-semibold flex items-center justify-center mx-auto mb-5 relative z-10">2</div>
+        <h3 class="text-cream font-semibold mb-2">Plan a tu medida</h3>
+        <p class="text-cream/60 text-sm">Diseño un plan realista, sabroso y adaptado a tu rutina, sin restricciones extremas.</p>
+      </div>
+      <div class="reveal reveal-d2 text-center">
+        <div class="w-12 h-12 rounded-full bg-gold text-forest font-display font-semibold flex items-center justify-center mx-auto mb-5 relative z-10">3</div>
+        <h3 class="text-cream font-semibold mb-2">Seguimiento cercano</h3>
+        <p class="text-cream/60 text-sm">Ajustamos juntos el plan con revisiones periódicas y acompañamiento continuo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CITA -->
+<section class="max-w-4xl mx-auto px-5 sm:px-8 pb-8">
+  <div class="relative bg-paper border border-black/5 rounded-2xl p-10 md:p-14 text-center reveal">
+    <span class="quote-mark absolute top-4 left-6 text-7xl text-clay/15 select-none">"</span>
+    <p class="font-display text-xl md:text-2xl text-ink/80 italic max-w-2xl mx-auto text-balance relative">
+      La salud no se logra en un día, se construye comida a comida.
+    </p>
+    <p class="font-mono text-[11px] tracking-widest uppercase text-clay mt-4">Filosofía de la consulta</p>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog" class="bg-cream py-20 md:py-28">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-12 gap-4 reveal">
+      <div>
+        <span class="font-mono text-[11px] tracking-widest uppercase text-clay">Blog</span>
+        <h2 class="font-display text-3xl text-ink mt-1">Nutriendo tu mente</h2>
+        <p class="text-ink/60 mt-1">Tips de salud, mitos desmentidos y recetas saludables.</p>
+      </div>
+      <button class="text-sm font-semibold text-clay hover:text-clay-light flex items-center gap-1 transition group">
+        Ver todas las publicaciones <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition"></i>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <article class="group reveal">
+        <div class="aspect-[16/10] w-full rounded-2xl mb-4 overflow-hidden relative bg-gradient-to-br from-forest to-forest-2 flex items-center justify-center">
+          <i data-lucide="help-circle" class="w-9 h-9 text-gold-light group-hover:scale-110 transition"></i>
+        </div>
+        <div class="space-y-2">
+          <span class="text-xs font-semibold text-clay uppercase tracking-wider">Mitos</span>
+          <h3 class="text-lg font-display text-ink group-hover:text-clay transition line-clamp-2">¿Cenar carbohidratos realmente te hace ganar peso?</h3>
+          <p class="text-sm text-ink/50 line-clamp-2">Desmentimos uno de los miedos más comunes en consulta y qué dice la ciencia al respecto.</p>
+          <button class="blog-toggle flex items-center gap-1 text-xs font-semibold text-clay pt-1">
+            Leer más <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="blog-more">
+            <p class="text-sm text-ink/50 pt-2">Lo que engorda no es la hora, es el balance calórico total del día. Cenar carbohidratos de calidad puede incluso mejorar tu descanso.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="group reveal reveal-d1">
+        <div class="aspect-[16/10] w-full rounded-2xl mb-4 overflow-hidden relative bg-gradient-to-br from-clay to-clay-light flex items-center justify-center">
+          <i data-lucide="cooking-pot" class="w-9 h-9 text-cream group-hover:scale-110 transition"></i>
+        </div>
+        <div class="space-y-2">
+          <span class="text-xs font-semibold text-clay uppercase tracking-wider">Recetas</span>
+          <h3 class="text-lg font-display text-ink group-hover:text-clay transition line-clamp-2">Panqueques de avena y plátano en 5 minutos</h3>
+          <p class="text-sm text-ink/50 line-clamp-2">Una opción deliciosa, alta en fibra y sin azúcar añadida, perfecta para mañanas con prisa.</p>
+          <button class="blog-toggle flex items-center gap-1 text-xs font-semibold text-clay pt-1">
+            Leer más <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="blog-more">
+            <p class="text-sm text-ink/50 pt-2">Licúa avena, plátano maduro y huevo; cocina en sartén antiadherente 2 minutos por lado. Rinde 2 porciones.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="group reveal reveal-d2">
+        <div class="aspect-[16/10] w-full rounded-2xl mb-4 overflow-hidden relative bg-gradient-to-br from-sage to-forest-2 flex items-center justify-center">
+          <i data-lucide="calendar-check" class="w-9 h-9 text-cream group-hover:scale-110 transition"></i>
+        </div>
+        <div class="space-y-2">
+          <span class="text-xs font-semibold text-clay uppercase tracking-wider">Organización</span>
+          <h3 class="text-lg font-display text-ink group-hover:text-clay transition line-clamp-2">Guía básica de Meal Prep semanal</h3>
+          <p class="text-sm text-ink/50 line-clamp-2">Ahorra tiempo y dinero cocinando de forma inteligente un solo día de la semana.</p>
+          <button class="blog-toggle flex items-center gap-1 text-xs font-semibold text-clay pt-1">
+            Leer más <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="blog-more">
+            <p class="text-sm text-ink/50 pt-2">Elige 3 proteínas, 2 carbohidratos y 3 verduras base; cocina todo en lote y combina distinto cada día.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="max-w-3xl mx-auto px-5 sm:px-8 py-20">
+  <div class="text-center mb-12 reveal">
+    <span class="font-mono text-[11px] tracking-widest uppercase text-clay">Preguntas frecuentes</span>
+    <h2 class="font-display text-3xl text-ink mt-1">Antes de agendar</h2>
+  </div>
+
+  <div class="space-y-3 reveal reveal-d1">
+    <details class="bg-white border border-black/5 rounded-xl p-5 group">
+      <summary class="flex justify-between items-center font-medium text-ink">
+        ¿Necesito estudios de laboratorio previos?
+        <i data-lucide="plus" class="chev w-4 h-4 text-clay"></i>
+      </summary>
+      <p class="faq-a text-sm text-ink/60 mt-3">No son obligatorios, pero si cuentas con estudios recientes ayudan a personalizar tu plan desde la primera cita.</p>
+    </details>
+    <details class="bg-white border border-black/5 rounded-xl p-5 group">
+      <summary class="flex justify-between items-center font-medium text-ink">
+        ¿Cada cuánto son las consultas de seguimiento?
+        <i data-lucide="plus" class="chev w-4 h-4 text-clay"></i>
+      </summary>
+      <p class="faq-a text-sm text-ink/60 mt-3">Generalmente cada 3-4 semanas, ajustando la frecuencia según tus objetivos y avance.</p>
+    </details>
+    <details class="bg-white border border-black/5 rounded-xl p-5 group">
+      <summary class="flex justify-between items-center font-medium text-ink">
+        ¿Manejas planes para condiciones específicas?
+        <i data-lucide="plus" class="chev w-4 h-4 text-clay"></i>
+      </summary>
+      <p class="faq-a text-sm text-ink/60 mt-3">Sí, incluyendo diabetes, hipertensión, SOP y salud gastrointestinal, siempre en coordinación con tu médico tratante.</p>
+    </details>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto" class="max-w-4xl mx-auto px-5 sm:px-8 py-20">
+  <div class="bg-forest rounded-3xl p-8 md:p-12 shadow-xl grid md:grid-cols-2 gap-12 items-center reveal">
+    <div class="space-y-6 text-cream">
+      <h2 class="font-display text-3xl text-balance">Da el primer paso hoy</h2>
+      <p class="text-cream/65">Agenda tu sesión de valoración o déjame tus dudas. Responderé lo antes posible para comenzar a trabajar en tus metas.</p>
+
+      <div class="space-y-4 pt-2">
+        <a href="https://wa.me/529971018608" target="_blank" class="flex items-center gap-3 hover:text-gold-light font-medium transition group">
+          <div class="w-10 h-10 rounded-full bg-cream/10 flex items-center justify-center group-hover:scale-105 transition"><i data-lucide="message-circle"></i></div>
+          Contactar por WhatsApp
+        </a>
+        <div class="flex items-center gap-3 font-medium">
+          <div class="w-10 h-10 rounded-full bg-cream/10 flex items-center justify-center"><i data-lucide="calendar"></i></div>
+          Agenda directa vía Calendly abajo
+        </div>
+      </div>
+    </div>
+
+    <form id="contactForm" class="w-full space-y-5">
+      <div class="field">
+        <input id="fname" type="text" required placeholder=" " class="w-full bg-transparent border border-cream/25 rounded-xl px-4 py-3.5 text-sm text-cream focus:outline-none focus:border-gold-light transition">
+        <label for="fname" class="!bg-forest !text-cream/50"> ESCRIBE TU NOMBRE COMPLETO </label>
+      </div>
+      <div class="field">
+        <input id="femail" type="email" required placeholder=" " class="w-full bg-transparent border border-cream/25 rounded-xl px-4 py-3.5 text-sm text-cream focus:outline-none focus:border-gold-light transition">
+        <label for="femail" class="!bg-forest !text-cream/50">Correo electrónico</label>
+      </div>
+      <div class="field">
+        <select id="fgoal" class="w-full bg-transparent border border-cream/25 rounded-xl px-4 py-3.5 text-sm text-cream focus:outline-none focus:border-gold-light transition appearance-none">
+          <option class="text-ink">Mejorar composición corporal / peso</option>
+          <option class="text-ink">Nutrición clínica o salud</option>
+          <option class="text-ink">Rendimiento deportivo</option>
+          <option class="text-ink">Otro motivo</option>
+        </select>
+      </div>
+      <button type="submit" id="submitBtn" class="w-full btn-primary font-semibold py-3.5 rounded-xl transition shadow-md flex items-center justify-center gap-2">
+        <span id="submitLabel">Enviar mensaje</span>
+      </button>
+      <p id="successMsg" class="hidden text-sm text-gold-light text-center flex items-center justify-center gap-2">
+        <i data-lucide="check-circle" class="w-4 h-4"></i> ¡Mensaje enviado con éxito!
+      </p>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-[#101C15] text-cream/50 py-10 text-sm">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+    <div class="flex items-center gap-2 text-cream">
+      <div class="w-6 h-6 rounded-full bg-gold flex items-center justify-center text-forest scale-90"><i data-lucide="leaf" class="w-3 h-3"></i></div>
+      <span class="font-display font-semibold tracking-tight">Nutri Raccoon</span>
+    </div>
+    <p>&copy; 2026 Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<button id="toTop" class="fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full bg-forest text-gold-light flex items-center justify-center shadow-lg">
+  <i data-lucide="arrow-up" class="w-5 h-5"></i>
+</button>
+
+<script>
+  lucide.createIcons();
+
+  /* progress bar */
+  const progress = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    progress.style.width = pct + '%';
+
+    const toTop = document.getElementById('toTop');
+    if (h.scrollTop > 500) toTop.classList.add('show'); else toTop.classList.remove('show');
+  });
+  document.getElementById('toTop').addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+  /* mobile menu */
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+  document.querySelectorAll('.menu-link').forEach(l => l.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+  /* scroll reveal */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* hero rolodex phrases */
+  const phrases = ['sin dietas restrictivas', 'con ciencia y empatía', 'a tu propio ritmo', 'sin culpas ni frustraciones'];
+  let pIndex = 0;
+  const flipWord = document.getElementById('flipWord');
+  setInterval(() => {
+    flipWord.classList.add('flip-out');
+    setTimeout(() => {
+      pIndex = (pIndex + 1) % phrases.length;
+      flipWord.textContent = phrases[pIndex];
+      flipWord.classList.remove('flip-out');
+    }, 480);
+  }, 2800);
+
+  /* animated counters */
+  const counters = document.querySelectorAll('.counter');
+  const counterIO = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = +el.dataset.target;
+        let cur = 0;
+        const step = Math.max(1, Math.ceil(target / 40));
+        const tick = () => {
+          cur += step;
+          if (cur >= target) { el.textContent = target; return; }
+          el.textContent = cur;
+          requestAnimationFrame(tick);
+        };
+        tick();
+        counterIO.unobserve(el);
+      }
+    });
+  }, { threshold: 0.4 });
+  counters.forEach(c => counterIO.observe(c));
+
+  /* card tilt on services */
+  document.querySelectorAll('.card-tilt').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `translateY(-6px) rotateX(${y * -6}deg) rotateY(${x * 6}deg)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+
+  /* blog read more toggles */
+  document.querySelectorAll('.blog-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('open');
+      btn.nextElementSibling.classList.toggle('open');
+      btn.firstChild.textContent = btn.classList.contains('open') ? 'Leer menos ' : 'Leer más ';
+    });
+  });
+
+  /* hero cursor glow */
+  const hero = document.getElementById('inicio');
+  const glow = document.getElementById('heroGlow');
+  hero.addEventListener('mousemove', (e) => {
+    const r = hero.getBoundingClientRect();
+    glow.style.left = (e.clientX - r.left) + 'px';
+    glow.style.top = (e.clientY - r.top) + 'px';
+    glow.style.opacity = '1';
+  });
+  hero.addEventListener('mouseleave', () => { glow.style.opacity = '0'; });
+
+  /* ---------- quiz ---------- */
+  const step1 = document.getElementById('quizStep1');
+  const step2 = document.getElementById('quizStep2');
+  const resultStep = document.getElementById('quizResult');
+  let answers = {};
+
+  const results = {
+    presencial: {
+      title: 'Consulta Presencial',
+      text: 'Ideal si buscas mediciones precisas y trato cara a cara en cada sesión.',
+      link: '#servicio-presencial',
+      icon: 'map-pin',
+      card: 'servicio-presencial'
+    },
+    online: {
+      title: 'Asesoría Online',
+      text: 'Perfecta para tu ritmo de vida: consultas por videollamada y seguimiento por WhatsApp.',
+      link: '#servicio-online',
+      icon: 'video',
+      card: 'servicio-online'
+    },
+    clinico: {
+      title: 'Planes Clínicos',
+      text: 'Pensado para quienes requieren control médico estricto mediante la alimentación.',
+      link: '#servicio-clinico',
+      icon: 'heart-pulse',
+      card: 'servicio-clinico'
+    }
+  };
+
+  document.querySelectorAll('[data-q1]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      answers.q1 = btn.dataset.q1;
+      if (answers.q1 === 'online') {
+        showResult('online');
+      } else {
+        step1.classList.add('hidden');
+        step2.classList.remove('hidden');
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-q2]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      answers.q2 = btn.dataset.q2;
+      showResult(answers.q2 === 'clinico' ? 'clinico' : 'presencial');
+    });
+  });
+
+  document.getElementById('quizBack').addEventListener('click', () => {
+    step2.classList.add('hidden');
+    step1.classList.remove('hidden');
+  });
+
+  document.getElementById('quizRestart').addEventListener('click', () => {
+    answers = {};
+    resultStep.classList.add('hidden');
+    step2.classList.add('hidden');
+    step1.classList.remove('hidden');
+  });
+
+  function showResult(key) {
+    const r = results[key];
+    step1.classList.add('hidden');
+    step2.classList.add('hidden');
+    resultStep.classList.remove('hidden');
+    document.getElementById('quizResultTitle').textContent = r.title;
+    document.getElementById('quizResultText').textContent = r.text;
+    document.getElementById('quizResultLink').href = r.link;
+    document.getElementById('quizResultIcon').setAttribute('data-lucide', r.icon);
+    lucide.createIcons();
+
+    document.getElementById('quizResultLink').onclick = () => {
+      setTimeout(() => {
+        const card = document.getElementById(r.card);
+        if (card) {
+          card.classList.add('card-highlight');
+          setTimeout(() => card.classList.remove('card-highlight'), 3000);
+        }
+      }, 500);
+    };
+  }
+
+  /* contact form -> envía automáticamente por correo (FormSubmit) */
+  const form = document.getElementById('contactForm');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const label = document.getElementById('submitLabel');
+    const successMsg = document.getElementById('successMsg');
+
+    const nombre = document.getElementById('fname').value.trim();
+    const correo = document.getElementById('femail').value.trim();
+    const motivo = document.getElementById('fgoal').value;
+
+    label.textContent = 'Enviando...';
+    btn.disabled = true;
+    successMsg.classList.add('hidden');
+
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/nutriraccoon@gmail.com', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new URLSearchParams({
+          Nombre: nombre,
+          Correo: correo,
+          Motivo: motivo,
+          _subject: 'Nueva solicitud de cita - Nutri Raccoon',
+          _template: 'table'
+        })
+      });
+
+      if (!res.ok) throw new Error('Fallo en el envío');
+
+      successMsg.classList.remove('hidden');
+      form.reset();
+    } catch (err) {
+      alert('Hubo un problema al enviar. Intenta de nuevo o escríbenos por WhatsApp.');
+    } finally {
+      label.textContent = 'Enviar mensaje';
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
